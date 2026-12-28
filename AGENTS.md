@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Shop name, phone, WhatsApp, map link, address and hours live only in `src/lib/shop.ts`; pages read from it. Why: the owner's details change in one place.
+- The site is one static page (`src/routes/index.tsx`) with hash-anchor sections; no server code. Why: the owner wants a fast, simple site.
