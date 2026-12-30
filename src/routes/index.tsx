@@ -6,12 +6,16 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Minus,
   Phone,
+  Plus,
+  ShoppingBag,
   Tag,
   Wallet,
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import capsImg from "@/assets/cat-caps.jpg";
 import brandedImg from "@/assets/cat-branded-watches.jpg";
@@ -25,6 +29,8 @@ import leatherWatchImg from "@/assets/feat-leather-watch.jpg";
 import roundGlassesImg from "@/assets/feat-round-glasses.jpg";
 import steelWatchImg from "@/assets/feat-steel-watch.jpg";
 import heroImg from "@/assets/hero.jpg";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { addToCart, cartCount, cartTotal, formatPrice, setQty, type CartLine } from "@/lib/cart";
 import { shop } from "@/lib/shop";
 
 const title = "Sri Vision Opticals & Watches | Premium Style at Affordable Prices";
@@ -64,10 +70,10 @@ const categories = [
 ];
 
 const featured = [
-  { name: "Golden Aviator Sunglasses", type: "Sunglasses", price: "₹699", old: "₹999", img: aviatorImg },
-  { name: "Classic Leather Strap Watch", type: "Men's Watch", price: "₹1,299", old: "₹1,799", img: leatherWatchImg },
-  { name: "Round Tortoise Eyeglasses", type: "Eyeglasses", price: "₹899", old: "₹1,199", img: roundGlassesImg },
-  { name: "Steel Chronograph Watch", type: "Branded Watch", price: "₹2,499", old: "₹3,299", img: steelWatchImg },
+  { id: "aviator", name: "Golden Aviator Sunglasses", type: "Sunglasses", price: 699, old: 999, img: aviatorImg },
+  { id: "leather-watch", name: "Classic Leather Strap Watch", type: "Men's Watch", price: 1299, old: 1799, img: leatherWatchImg },
+  { id: "round-glasses", name: "Round Tortoise Eyeglasses", type: "Eyeglasses", price: 899, old: 1199, img: roundGlassesImg },
+  { id: "steel-watch", name: "Steel Chronograph Watch", type: "Branded Watch", price: 2499, old: 3299, img: steelWatchImg },
 ];
 
 const priceRanges = [
@@ -102,6 +108,17 @@ function SectionHeading({ eyebrow, title: heading, text }: { eyebrow: string; ti
 
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const count = cartCount(cart);
+
+  const buy = () => {
+    toast.success("Bought! Thank you for your order.", {
+      description: `${count} ${count === 1 ? "item" : "items"} · ${formatPrice(cartTotal(cart))}`,
+    });
+    setCart([]);
+    setCartOpen(false);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -128,6 +145,19 @@ function Index() {
               <Phone className="size-4" aria-hidden="true" />
               Call Now
             </a>
+            <button
+              type="button"
+              className="relative inline-flex size-10 items-center justify-center rounded-full border border-border text-primary transition-colors hover:bg-accent"
+              aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}
+              onClick={() => setCartOpen(true)}
+            >
+              <ShoppingBag className="size-5" aria-hidden="true" />
+              {count > 0 ? (
+                <span className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-bold leading-5 text-primary-foreground">
+                  {count}
+                </span>
+              ) : null}
+            </button>
             <button
               type="button"
               className="inline-flex size-10 items-center justify-center rounded-full border border-border text-primary md:hidden"
@@ -239,7 +269,7 @@ function Index() {
             <SectionHeading eyebrow="Featured Collections" title="Customer Favourites" text="Popular picks that look good and cost less." />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
               {featured.map((p) => (
-                <article key={p.name} className="overflow-hidden rounded-2xl border border-border bg-card">
+                <article key={p.id} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
                   <img
                     src={p.img}
                     alt={p.name}
@@ -248,13 +278,25 @@ function Index() {
                     loading="lazy"
                     className="aspect-[4/5] w-full object-cover"
                   />
-                  <div className="p-3 md:p-4">
+                  <div className="flex flex-1 flex-col p-3 md:p-4">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">{p.type}</p>
                     <h3 className="mt-1 text-sm leading-snug text-foreground md:text-base">{p.name}</h3>
-                    <p className="mt-2 flex items-baseline gap-2">
-                      <span className="text-lg font-bold text-primary">{p.price}</span>
-                      <span className="text-xs text-muted-foreground line-through">{p.old}</span>
+                    <p className="mb-3 mt-2 flex items-baseline gap-2">
+                      <span className="text-lg font-bold text-primary">{formatPrice(p.price)}</span>
+                      <span className="text-xs text-muted-foreground line-through">{formatPrice(p.old)}</span>
                     </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCart((c) => addToCart(c, { id: p.id, name: p.name, price: p.price, img: p.img }));
+                        toast(`${p.name} added to cart`);
+                      }}
+                      className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                      aria-label={`Add ${p.name} to cart`}
+                    >
+                      <ShoppingBag className="size-4" aria-hidden="true" />
+                      Add to Cart
+                    </button>
                   </div>
                 </article>
               ))}
@@ -340,6 +382,92 @@ function Index() {
           <p className="mt-5 text-center text-sm text-muted-foreground">Phone: {shop.phoneDisplay}</p>
         </section>
       </main>
+
+      <Sheet open={cartOpen} onOpenChange={setCartOpen}>
+        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+          <SheetHeader className="border-b border-border p-5 text-left">
+            <SheetTitle className="font-display text-2xl font-normal text-primary">Your Cart</SheetTitle>
+            <SheetDescription>
+              {count === 0 ? "Your cart is empty." : `${count} ${count === 1 ? "item" : "items"} in your cart`}
+            </SheetDescription>
+          </SheetHeader>
+
+          {cart.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+              <ShoppingBag className="size-10 text-sand" aria-hidden="true" />
+              <p className="text-muted-foreground">Add something you like and it will show up here.</p>
+              <a
+                href="#collections"
+                onClick={() => setCartOpen(false)}
+                className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                Browse Products
+              </a>
+            </div>
+          ) : (
+            <>
+              <ul className="flex-1 divide-y divide-border overflow-y-auto px-5">
+                {cart.map((l) => (
+                  <li key={l.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-4">
+                    <img src={l.img} alt="" width={64} height={80} className="h-20 w-16 shrink-0 rounded-lg object-cover" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold leading-snug text-foreground">{l.name}</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">{formatPrice(l.price)} each</p>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <div className="inline-flex items-center rounded-full border border-border">
+                          <button
+                            type="button"
+                            className="inline-flex size-9 items-center justify-center text-primary"
+                            aria-label={`Decrease quantity of ${l.name}`}
+                            onClick={() => setCart((c) => setQty(c, l.id, l.qty - 1))}
+                          >
+                            <Minus className="size-4" aria-hidden="true" />
+                          </button>
+                          <span className="min-w-6 text-center text-sm font-semibold" aria-label={`Quantity of ${l.name}`}>
+                            {l.qty}
+                          </span>
+                          <button
+                            type="button"
+                            className="inline-flex size-9 items-center justify-center text-primary"
+                            aria-label={`Increase quantity of ${l.name}`}
+                            onClick={() => setCart((c) => setQty(c, l.id, l.qty + 1))}
+                          >
+                            <Plus className="size-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <span className="font-bold text-primary">{formatPrice(l.price * l.qty)}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="mt-1 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-primary"
+                        aria-label={`Remove ${l.name}`}
+                        onClick={() => setCart((c) => setQty(c, l.id, 0))}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="border-t border-border bg-secondary p-5">
+                <p className="flex items-baseline justify-between">
+                  <span className="text-sm font-medium text-muted-foreground">Total</span>
+                  <span className="font-display text-3xl text-primary" data-testid="cart-total">
+                    {formatPrice(cartTotal(cart))}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  onClick={buy}
+                  className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-4 text-base font-semibold text-primary-foreground shadow-soft transition-opacity hover:opacity-90"
+                >
+                  Proceed to Buy
+                </button>
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
 
       <footer className="border-t border-border bg-secondary">
         <div className="mx-auto max-w-6xl px-4 py-6 text-center text-sm text-muted-foreground">
