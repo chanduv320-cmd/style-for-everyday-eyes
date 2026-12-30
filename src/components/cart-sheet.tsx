@@ -6,7 +6,7 @@ import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/cart";
 
 export function CartSheet() {
-  const { lines, count, total, open, setOpen, changeQty, buy } = useCart();
+  const { lines, count, total, open, setOpen, changeQty } = useCart();
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -80,13 +80,13 @@ export function CartSheet() {
                   {formatPrice(total)}
                 </span>
               </p>
-              <button
-                type="button"
-                onClick={buy}
+              <Link
+                to="/checkout"
+                onClick={() => setOpen(false)}
                 className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-4 text-base font-semibold text-primary-foreground shadow-soft transition-opacity hover:opacity-90"
               >
                 Proceed to Buy
-              </button>
+              </Link>
             </div>
           </>
         )}

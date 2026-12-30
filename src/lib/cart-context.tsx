@@ -1,7 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { addToCart, cartCount, cartTotal, formatPrice, setQty, type CartLine, type CartProduct } from "@/lib/cart";
+import { addToCart, cartCount, cartTotal, setQty, type CartLine, type CartProduct } from "@/lib/cart";
 
 type CartValue = {
   lines: CartLine[];
@@ -11,7 +11,7 @@ type CartValue = {
   setOpen: (open: boolean) => void;
   add: (product: CartProduct) => void;
   changeQty: (id: string, qty: number) => void;
-  buy: () => void;
+  clear: () => void;
 };
 
 const CartContext = createContext<CartValue | null>(null);
@@ -21,6 +21,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const count = cartCount(lines);
   const total = cartTotal(lines);
+  const clear = useCallback(() => setLines([]), []);
 
   const value: CartValue = {
     lines,
@@ -33,14 +34,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       toast(`${product.name} added to cart`);
     },
     changeQty: (id, qty) => setLines((l) => setQty(l, id, qty)),
-    // Pretend purchase: no payment, just a thank-you and an empty cart.
-    buy: () => {
-      toast.success("Bought! Thank you for your order.", {
-        description: `${count} ${count === 1 ? "item" : "items"} · ${formatPrice(total)}`,
-      });
-      setLines([]);
-      setOpen(false);
-    },
+    clear,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
