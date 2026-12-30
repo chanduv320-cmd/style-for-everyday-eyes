@@ -31,4 +31,6 @@ use the editor.
 
 ## Project rules
 - Shop name, phone, WhatsApp, map link, address and hours live only in `src/lib/shop.ts`; pages read from it. Why: the owner's details change in one place.
-- The site is one static page (`src/routes/index.tsx`) with hash-anchor sections; no server code. The cart lives in page state with its rules in `src/lib/cart.ts`, and buying is a pretend step with no payment. Why: the owner wants a fast, simple site.
+- The site is static pages with no server code: home (`src/routes/index.tsx`, hash-anchor sections) and the catalogue (`src/routes/products.tsx`, category in the `category` search param); header, footer and cart panel sit in `__root.tsx`. Why: the owner wants a fast, simple site.
+- Categories and products live only in `src/lib/products.ts`. Why: one place to change the catalogue.
+- The cart lives in a React context (`src/lib/cart-context.tsx`) with its rules in `src/lib/cart.ts`; buying is a pretend step with no payment. Why: the owner asked for no payment gateway.
